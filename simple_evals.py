@@ -24,6 +24,7 @@ from .sampler.claude_sampler import ClaudeCompletionSampler, CLAUDE_SYSTEM_MESSA
 from .sampler.o_chat_completion_sampler import OChatCompletionSampler
 from .sampler.responses_sampler import ResponsesSampler
 from .simpleqa_eval import SimpleQAEval
+from .sampler.giga_completion_sampler import GigaCompletionSampler
 
 
 def main():
@@ -232,6 +233,9 @@ def main():
         ),
         "claude-3-haiku-20240307": ClaudeCompletionSampler(
             model="claude-3-haiku-20240307",
+        ),
+        "GigaChat": GigaCompletionSampler(
+            model="GigaChat"
         ),
     }
 
