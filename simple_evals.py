@@ -2,6 +2,8 @@ import argparse
 import json
 import subprocess
 from datetime import datetime
+from pathlib import Path
+import os
 
 import pandas as pd
 
@@ -25,6 +27,14 @@ from .sampler.o_chat_completion_sampler import OChatCompletionSampler
 from .sampler.responses_sampler import ResponsesSampler
 from .simpleqa_eval import SimpleQAEval
 from .sampler.giga_completion_sampler import GigaCompletionSampler
+
+OUTPUT_DIR = Path(__file__).parent / "output"
+
+MODEL = os.environ.get("BENCHMARK_MODEL")
+assert MODEL is not None, "`BENCHMARK_MODEL` is not set"
+MODEL_PRETTY = MODEL.replace("/", "-")
+MODEL_BASE_URL = os.environ.get("BENCHMARK_BASE_URL")
+assert MODEL_BASE_URL is not None, "`BENCHMARK_MODEL` is not set"
 
 
 def main():
@@ -237,6 +247,11 @@ def main():
         "GigaChat": GigaCompletionSampler(
             model="GigaChat"
         ),
+        MODEL_PRETTY: ChatCompletionSampler(
+            model=MODEL,
+            max_tokens=4096,
+            base_url=MODEL_BASE_URL,
+        ),
     }
 
     if args.list_models:
@@ -259,6 +274,7 @@ def main():
         model="gpt-4.1-2025-04-14",
         system_message=OPENAI_SYSTEM_MESSAGE_API,
         max_tokens=2048,
+        base_url="https://openrouter.ai/api/v1",
     )
     equality_checker = ChatCompletionSampler(model="gpt-4-turbo-preview")
     # ^^^ used for fuzzy matching, just for math
@@ -381,7 +397,7 @@ def main():
             file_stem = f"{eval_name}_{model_name}"
             # file stem should also include the year, month, day, and time in hours and minutes
             file_stem += f"_{date_str}"
-            report_filename = f"/tmp/{file_stem}{debug_suffix}.html"
+            report_filename = OUTPUT_DIR / f"{file_stem}{debug_suffix}.html"
             print(f"Writing report to {report_filename}")
             with open(report_filename, "w") as fh:
                 fh.write(common.make_report(result))
@@ -390,12 +406,12 @@ def main():
             # Sort metrics by key
             metrics = dict(sorted(metrics.items()))
             print(metrics)
-            result_filename = f"/tmp/{file_stem}{debug_suffix}.json"
+            result_filename = OUTPUT_DIR / f"{file_stem}{debug_suffix}.json"
             with open(result_filename, "w") as f:
                 f.write(json.dumps(metrics, indent=2))
             print(f"Writing results to {result_filename}")
 
-            full_result_filename = f"/tmp/{file_stem}{debug_suffix}_allresults.json"
+            full_result_filename = OUTPUT_DIR  / f"{file_stem}{debug_suffix}_allresults.json"
             with open(full_result_filename, "w") as f:
                 result_dict = {
                     "score": result.score,
